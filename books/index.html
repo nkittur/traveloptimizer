@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Next Reads</title>
+<meta name="description" content="A personal book recommender built from nine years of reading behaviour: the picks, the taste profile behind them, and how it compares with the usual approaches.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>/* Layout: one reading column (max 46rem) on cool paper; a full-width ink band opens the page; data in mono. */
+:root{
+  --paper:#f6f7f9; --card:#ffffff; --ink:#12161d; --ink2:#4b5462; --rule:#d9dde4;
+  --band:#141b29; --band-ink:#eef1f6; --band-ink2:#aab4c5;
+  --keep:#2a78d6; --drop:#eb6834; --mid:#9aa3b2; --ok:#0a7d0a; --warn:#9a6a00;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0e1116; --card:#171c24; --ink:#eceff4; --ink2:#a9b2c0; --rule:#2a313c;
+  --band:#090c11; --band-ink:#eef1f6; --band-ink2:#9aa5b7;
+  --keep:#3987e5; --drop:#d95926; --mid:#6b7483; --ok:#3fb950; --warn:#e0a72a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e1116; --card:#171c24; --ink:#eceff4; --ink2:#a9b2c0; --rule:#2a313c;
+  --band:#090c11; --band-ink:#eef1f6; --band-ink2:#9aa5b7;
+  --keep:#3987e5; --drop:#d95926; --mid:#6b7483; --ok:#3fb950; --warn:#e0a72a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
+.wrap{max-width:46rem;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--keep)} a:focus-visible,summary:focus-visible{outline:2px solid var(--keep);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.12;margin:0}
+.hero{background:var(--band);color:var(--band-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:2.5rem}
+.eyebrow{font:500 .75rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--band-ink2);margin:0 0 1rem}
+h1{font-size:clamp(2rem,6.5vw,3.4rem);font-weight:700;letter-spacing:-.02em}
+.lede{color:var(--band-ink2);max-width:38rem;margin:1.25rem 0 1.75rem}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem 1.5rem;font:400 .875rem/1.35 var(--mono);color:var(--band-ink2)}
+.facts b{display:block;font:700 1.9rem/1 var(--display);color:var(--band-ink);font-variant-numeric:tabular-nums;margin-bottom:.3rem}
+main{padding-block:1rem 3rem} section{padding-block:2.75rem 0}
+h2{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:700;letter-spacing:-.015em;margin-bottom:.75rem}
+h3{font-size:1.15rem;font-weight:700}
+.intro{color:var(--ink2);margin:0 0 1.5rem}
+.sub{margin:2.25rem 0 1rem;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;font-weight:500;color:var(--ink2)}
+.pick{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.75rem;padding-block:1.4rem;border-top:1px solid var(--rule)}
+.rank{font:700 1.5rem/1.1 var(--display);color:var(--keep);font-variant-numeric:tabular-nums}
+.pbody{min-width:0;display:flex;flex-direction:column;gap:.6rem} .pbody p,.pbody dl{margin:0}
+.by{font:400 1rem var(--body);color:var(--ink2);white-space:nowrap}
+.meta,.src{font:400 .78rem/1.5 var(--mono);color:var(--ink2);overflow-wrap:anywhere}
+dl{display:grid;gap:.5rem} dt{font:500 .72rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)} dd{margin:.15rem 0 0}
+.end{font-size:.95rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:var(--ok)} .end.warn .dot{background:var(--warn);border-radius:1px;transform:rotate(45deg)}
+.chip{display:inline-block;font:500 .68rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:.25rem .4rem;border-radius:3px;border:1px solid currentColor;vertical-align:middle;white-space:nowrap}
+.chip.keep{color:var(--keep)} .chip.drop{color:var(--drop)} .chip.said{color:var(--ink2)}
+.verdicts ul{list-style:none;padding:0;margin:0;display:grid;gap:.9rem}
+figure{margin:0 0 2.25rem} figcaption{font:700 1rem/1.3 var(--display);margin-bottom:.75rem}
+.note,.cap{font:400 .78rem/1.5 var(--mono);color:var(--ink2)} .note{margin-left:.5rem} .cap{margin:.75rem 0 0}
+svg{display:block;width:100%;height:auto} .grid{stroke:var(--rule);stroke-width:1} .bar{fill:var(--keep)}
+.tick,.val{font:400 11px var(--mono);fill:var(--ink2)} .val{fill:var(--ink)}
+.stack{display:flex;gap:2px;height:1.75rem} .seg{border-radius:3px;min-width:4px}
+.keep.seg,.sw.keep{background:var(--keep)} .seg.mid,.sw.mid{background:var(--mid)} .seg.drop,.sw.drop{background:var(--drop)}
+.seg.keep + .seg.keep{opacity:.72}
+.legend{list-style:none;padding:0;margin:.75rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;font:400 .8rem/1.4 var(--mono);color:var(--ink2)} .legend b{color:var(--ink)}
+.sw{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.4rem} .legend li:nth-child(2) .sw{opacity:.72}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.95rem}
+th{font:500 .7rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--rule)}
+td{padding:.5rem;border-bottom:1px solid var(--rule);vertical-align:middle} .num{text-align:right;font:400 .85rem var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.series .nm{min-width:11rem} .barcell{width:34%;min-width:5rem} .hbar{display:block;height:.7rem;background:var(--keep);border-radius:0 4px 4px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1.5rem}
+.mode p{margin:.4rem 0 0;font-size:.95rem;color:var(--ink2)} .mode .pct{font:700 2rem/1 var(--display);color:var(--ink);margin:0 0 .5rem;font-variant-numeric:tabular-nums}
+.mode{border-top:3px solid var(--keep);padding-top:.9rem}
+.axes{display:grid;gap:0} .axis{border-top:1px solid var(--rule);padding-block:.85rem}
+summary{cursor:pointer;display:grid;gap:.3rem;list-style-position:outside} .ax{font-size:1.02rem} .over{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--drop);padding-inline:.15rem}
+.axmeta{font:400 .75rem/1.6 var(--mono);color:var(--ink2)} .s-weak .ax b{font-weight:400} .s-weak .ax{color:var(--ink2)}
+.ex,.cf{margin:.7rem 0 0;font-size:.93rem} .ex p{margin:.25rem 0} .cf{color:var(--ink2)}
+.k{font:500 .68rem var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-right:.4rem} .k.keep{color:var(--keep)} .k.drop{color:var(--drop)}
+.ins{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem} .ins>div{min-width:0} .ins p{margin:.5rem 0 0} .mini{margin-top:1rem}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem 2.25rem} .cmp p{margin:.4rem 0 0;font-size:.97rem}
+.cmp h3{font:500 .75rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)} .cmp .big{font:700 2.3rem/1.05 var(--display);margin-top:.5rem;font-variant-numeric:tabular-nums}
+.limits{margin-top:2.25rem;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);font-size:.95rem}
+footer{padding-block:2rem 3rem;font:400 .78rem/1.5 var(--mono);color:var(--ink2);border-top:1px solid var(--rule)}
+
+.heldbox{margin-top:2rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);padding:.9rem 1rem} .heldbox summary{font:700 1rem var(--display);display:block;list-style:none} .heldbox summary::before{content:'+ ';font-family:var(--mono);color:var(--keep)} .heldbox[open] summary::before{content:'– '} .heldbox td{font-size:.9rem;vertical-align:top}
+.verdicts{margin-top:1rem}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+<p class="eyebrow">A personal book recommender, first run · November 2026</p>
+<h1>2,925 hours of reading say more than any star rating.</h1>
+<p class="lede">One reader, nine years of Kindle history, no ratings. The recommender reads behaviour instead: what was finished, what was reread, what was dropped inside two hours, and where a twelve-book series finally lost its hold. This page shows what it found and what it picked.</p>
+<ul class="facts">
+<li><b>176</b> series and standalones opened</li><li><b>257</b> books finished</li><li><b>44</b> dropped within two hours</li><li><b>21</b> taste axes, each with a book on both sides</li>
+</ul></div></header>
+<main class="wrap">
+
+<section id="picks"><h2>The picks</h2>
+<p class="intro">Books the reader does not own, in order. Each comes with the most likely way it fails, because a recommendation that cannot say how it might be wrong is not saying much. Every ending was checked. This reader has no patience for stories that are bleak to the last page, so those are out, and bittersweet endings are marked.</p>
+<h3 class="sub">The main list: a clever lead, a dry voice, a reveal</h3>
+<article class="pick">
+<div class="rank">1</div>
+<div class="pbody">
+<h3>Sixteen Ways to Defend a Walled City <span class="by">K. J. Parker</span></h3>
+<p class="meta">3 published / complete · first published 2019</p>
+<p>A cynical colonel of military engineers, from a despised minority, finds himself defending a capital with no army, and wins through improvisation, fraud and logistics in a dry, sardonic first-person voice. Each later book has a new con-artist lead and a bigger target (running an empire, then conquering the world) in the same timeline.</p>
+<dl><dt>Why it fits</dt><dd>A sardonic military engineer defends a besieged city with fraud, logistics and shameless improvisation. A clock from page one, a lead who wins by out-thinking everyone, and comedy with real casualties. It matched more of the profile than anything else found.</dd>
+<dt>How it could miss</dt><dd>The engineering asides could read as lecture, and each sequel switches to a new narrator.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet.</b> The city holds, but the first book stops abruptly and the narrator&#x27;s own fate is left open. The trilogy as a whole ends on a cynical win.</p>
+<p class="src">Start with <i>Sixteen Ways to Defend a Walled City</i> · found via <a href="https://fantasticfiction.com/p/k-j-parker/siege" rel="noopener">fantasticfiction.com</a> · <a href="https://locusmag.com/2022/01/adrienne-martini-reviews-a-practical-guide-to-conquering-the-world-by-k-j-parker" rel="noopener">locusmag.com</a></p>
+</div></article><article class="pick">
+<div class="rank">2</div>
+<div class="pbody">
+<h3>The Tainted Cup <span class="by">Robert Jackson Bennett</span></h3>
+<p class="meta">3 published (2024, 2025, Aug 2026) / ongoing, book 4 announced; each book is a closed case · first published 2024</p>
+<p>An eccentric genius investigator and her bio-augmented memory-perfect assistant solve murders in an empire that walls out sea leviathans. Each case is engineered for a reveal, and the solutions keep exposing threats to the wall and the empire.</p>
+<dl><dt>Why it fits</dt><dd>A Holmes-and-Watson investigation in an engineered empire under siege, by an author two of whose series this reader finished. Every case is built to pay off in a reveal, and the voice is dry.</dd>
+<dt>How it could miss</dt><dd>Little in the history predicts a drop. The risk is a slow middle of procedural detail.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> Each case is solved and both leads come out ahead. The series is still running, but no book ends on a cliffhanger.</p>
+<p class="src">Start with <i>The Tainted Cup</i> · found via <a href="https://penguinrandomhouse.com/series/LVI/shadow-of-the-leviathan" rel="noopener">penguinrandomhouse.com</a> · <a href="https://www.hachette.co.uk/titles/robert-jackson-bennett-3/a-trade-of-blood/9781399725538" rel="noopener">hachette.co.uk</a></p>
+</div></article><article class="pick">
+<div class="rank">3</div>
+<div class="pbody">
+<h3>Jack Glass <span class="by">Adam Roberts</span></h3>
+<p class="meta">1 / standalone · first published 2012</p>
+<p>Three linked Golden-Age-style murder mysteries (a prison-asteroid escape, a country-house murder, a locked room) in a solar system ruled by a tyrannical clan. The narrator tells you up front that Jack Glass is the murderer, then makes the how and the why the puzzle, and the last part reveals a world-changing secret about faster-than-light travel.</p>
+<dl><dt>Why it fits</dt><dd>Three locked-room puzzles told by a cheeky narrator who names the murderer on page one. Sly, reveal-driven and dense with ideas, and not a book this reader would stumble on.</dd>
+<dt>How it could miss</dt><dd>The Golden Age pastiche could read as arch rather than sly, and the first part is the grimmest.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> A standalone that resolves all three mysteries with its leads alive. Some readers find the last pages abrupt.</p>
+<p class="src">Start with <i>Jack Glass</i> · found via <a href="https://www.hachette.co.uk/titles/adam-roberts/jack-glass/9780575127647/" rel="noopener">hachette.co.uk</a> · <a href="https://en.wikipedia.org/wiki/Adam_Roberts_(British_writer" rel="noopener">en.wikipedia.org</a></p>
+</div></article><article class="pick">
+<div class="rank">4</div>
+<div class="pbody">
+<h3>Dancing with Bears <span class="by">Michael Swanwick</span></h3>
+<p class="meta">2 novels (Dancing with Bears 2011, Chasing the Phoenix 2015) plus a collection (The Postutopian Adventures of Darger and Surplus, 2020) / complete as published, open-ended · first published 2011</p>
+<p>Two con men, a gentleman and an uplifted dog, try to swindle a post-internet, post-utopian Muscovy by escorting a &#x27;gift&#x27; of seductive posthuman women to the Duke. The world is a ruin of rogue AIs and gene-tech, and you see it through the con, never through a lecture.</p>
+<dl><dt>Why it fits</dt><dd>Two con men run a long con with deadly consequences, by an author already on the shelf. Comic, with real stakes underneath, and the ruined world is shown through the con rather than explained.</dd>
+<dt>How it could miss</dt><dd>The journey in the middle wanders before the con comes together.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> A comic caper. The two leads get away and are set up for their next job.</p>
+<p class="src">Start with <i>Dancing with Bears (optionally preceded by the short story &#x27;The Dog Said Bow-Wow&#x27;)</i> · found via <a href="https://www.goodreads.com/author_blog_posts/5424357-the-compleat-to-date-darger-surplus" rel="noopener">goodreads.com</a> · <a href="https://locusmag.com/2020/04/gary-k-wolfe-reviews-the-postutopian-adventures-of-darger-and-surplus-by-michael-swanwick" rel="noopener">locusmag.com</a></p>
+</div></article><article class="pick">
+<div class="rank">5</div>
+<div class="pbody">
+<h3>Inverted World <span class="by">Christopher Priest</span></h3>
+<p class="meta">1 / standalone · first published 1974</p>
+<p>A city on rails is winched endlessly northward across a world where space distorts the farther you fall behind the &#x27;optimum&#x27;. A young guild apprentice learns the city&#x27;s secret rules and then the terrifying geometry outside, and the whole novel is building towards a reveal of what the world actually is.</p>
+<dl><dt>Why it fits</dt><dd>A city winched endlessly along rails across a world where distance itself distorts. The whole novel builds to the reveal of what the world really is, and it starts in motion.</dd>
+<dt>How it could miss</dt><dd>The voice is plain and cool, and there is little action.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet.</b> The reveal lands and the lead survives, but the last pages are deliberately ambiguous.</p>
+<p class="src">Start with <i>Inverted World (if the SF Masterworks edition is not on Kindle, the NYRB Classics ebook)</i> · found via <a href="https://books.apple.com/mt/book/inverted-world/id375377491" rel="noopener">books.apple.com</a> · <a href="https://www.booktopia.com.au/prod9780575088689.html" rel="noopener">booktopia.com.au</a></p>
+</div></article><article class="pick">
+<div class="rank">6</div>
+<div class="pbody">
+<h3>The Will of the Many <span class="by">James Islington</span></h3>
+<p class="meta">2 published (2023; The Strength of the Few, Nov 2025) / ongoing, 4 planned, book 3 The Justice of One undated · first published 2023</p>
+<p>A fugitive prince of a conquered people is planted in the Catenan empire&#x27;s elite academy as a spy, inside a society where citizens cede their Will upward in a literal power pyramid. The academy is a series of competitive tests he games with a strategist&#x27;s mind, and a buried mystery about the system reframes everything.</p>
+<dl><dt>Why it fits</dt><dd>A spy inside an empire&#x27;s elite academy, where power is literally ceded upward in a pyramid. Rigid rules to game and a buried mystery, by the author of a trilogy this reader spent 83 hours on.</dd>
+<dt>How it could miss</dt><dd>Stretches of academy routine, which is how Mother of Learning failed, and the series is unfinished.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet.</b> Book one ends in a win at a real cost, then a cliffhanger. Two of a planned four books are out and the second is reported to be much harsher.</p>
+<p class="src">Start with <i>The Will of the Many</i> · found via <a href="https://en.wikipedia.org/wiki/The_Strength_of_the_Few" rel="noopener">en.wikipedia.org</a> · <a href="https://www.goodreads.com/author_blog_posts/23721313-the-will-of-the-many-releases-today" rel="noopener">goodreads.com</a></p>
+</div></article><article class="pick">
+<div class="rank">7</div>
+<div class="pbody">
+<h3>The Greatcoats <span class="by">Sebastien de Castell</span></h3>
+<p class="meta">4 published / complete (2014-2017) · first published 2014</p>
+<p>Three disgraced travelling magistrates, framed for murder in the first chapter, take on a dead king&#x27;s last mission while the kingdom falls to corrupt dukes. A wry first-person narrator wins duels and politics by wit and tricks, and brotherhood holds through grim betrayals.</p>
+<dl><dt>Why it fits</dt><dd>Three disgraced magistrates, a wry first-person narrator who wins duels and politics by tricks, and loyalty under pressure. Each of the four books changes the problem.</dd>
+<dt>How it could miss</dt><dd>The banter-and-duel formula could repeat by book three.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet.</b> The realm is saved and the narrator gets his rest. One central character does not make it to the end.</p>
+<p class="src">Start with <i>Traitor&#x27;s Blade</i> · found via <a href="https://www.npr.org/2014/07/15/325491349/review-traitors-blade" rel="noopener">npr.org</a> · <a href="https://bibliosanctum.com/2017/06/06/book-review-tyrants-throne-by-sebastien-de-castell/" rel="noopener">bibliosanctum.com</a></p>
+</div></article><article class="pick">
+<div class="rank">8</div>
+<div class="pbody">
+<h3>Powder Mage trilogy <span class="by">Brian McClellan</span></h3>
+<p class="meta">3 published / complete (a separate sequel trilogy, Gods of Blood and Powder, follows) · first published 2013</p>
+<p>Opens on a coup: a field marshal executes his king and the royal cabal, and a dying sorcerer&#x27;s prophecy that a god will return starts the clock. Powder mages draw strength by snorting and burning gunpowder under strict rules, and the war escalates from city purges to a returning god.</p>
+<dl><dt>Why it fits</dt><dd>Opens on a coup. The magic burns gunpowder under strict rules, and the war widens from a city to a returning god in three books.</dd>
+<dt>How it could miss</dt><dd>Three rotating leads, and a military middle volume.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet.</b> The war is won. One of the three leads does not survive the final battle.</p>
+<p class="src">Start with <i>Promise of Blood</i> · found via <a href="https://kirkusreviews.com/book-reviews/brian-mcclellan/promise-of-blood" rel="noopener">kirkusreviews.com</a> · <a href="https://www.publishersweekly.com/9780316219037" rel="noopener">publishersweekly.com</a></p>
+</div></article><article class="pick">
+<div class="rank">9</div>
+<div class="pbody">
+<h3>The Steerswoman <span class="by">Rosemary Kirstein</span></h3>
+<p class="meta">4 published / ongoing (author working on book 5; no date announced); book 2 closes the first arc · first published 1989</p>
+<p>A steerswoman, a member of an order sworn to answer any question truthfully, investigates why someone is willing to kill to recover some odd blue gemstones. Her field method of observing, hypothesising and testing slowly shows the reader that the &#x27;wizards&#x27; and &#x27;magic&#x27; of her world are technology around a colonised planet.</p>
+<dl><dt>Why it fits</dt><dd>The heroine&#x27;s method is inquiry itself, and what looks like a fantasy world turns out to be something else. That hidden-world reveal has worked on this reader repeatedly.</dd>
+<dt>How it could miss</dt><dd>The pace is gentle and the stakes in book one are personal. This is the pick most at risk of feeling slow.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> The heroine survives and her investigation lands a real revelation. Four of a planned seven books are out and the series has been stalled for years.</p>
+<p class="src">Start with <i>The Steerswoman (books 1-2, then decide)</i> · found via <a href="https://rosemarykirstein.com/?p=44" rel="noopener">rosemarykirstein.com</a> · <a href="https://www.eyrie.org/%7Eeagle/reviews/books/0-9913546-2-1.html" rel="noopener">eyrie.org</a></p>
+</div></article><article class="pick">
+<div class="rank">10</div>
+<div class="pbody">
+<h3>Majestrum <span class="by">Matthew Hughes</span></h3>
+<p class="meta">3 novels + 1 collection / complete (Majestrum, The Spiral Labyrinth, Hespira; The Meaning of Luff and Other Stories) · first published 2006</p>
+<p>Henghis Hapthorn, a supremely vain &#x27;discriminator&#x27; (detective) on Old Earth in the last age before the universe switches from rationality to magic, takes a case for a noble house. Meanwhile his integrator AI is being turned into a cat-like familiar and his own intuition has split off into a second, magic-minded personality who argues with him.</p>
+<dl><dt>Why it fits</dt><dd>A vain far-future detective solves cases while his world tips from science into magic, arguing all the way with his own assistant. Short, sly and almost unknown.</dd>
+<dt>How it could miss</dt><dd>The ornate vocabulary could read as showing off, and the cases are episodic.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> The case is solved and the villain gets what he deserves. Two more complete novels follow.</p>
+<p class="src">Start with <i>Majestrum</i> · found via <a href="https://www.goodreads.com/author_blog_posts/3840603-henghis-hapthorn-ebooks" rel="noopener">goodreads.com</a> · <a href="https://www.goodreads.com/author_blog_posts/5155188-hapthorn-books-back-in-the-webstore-kobo-smashwords" rel="noopener">goodreads.com</a></p>
+</div></article><article class="pick">
+<div class="rank">11</div>
+<div class="pbody">
+<h3>The Star King <span class="by">Jack Vance</span></h3>
+<p class="meta">5 / complete (Demon Princes: The Star King, The Killing Machine, The Palace of Love, The Face, The Book of Dreams) · first published 1964</p>
+<p>Kirth Gersen, the lone survivor of a slave raid by five crime lords, spends one book hunting each of them across the human frontier, under false identities and with elaborate gambits. In this book the target is an alien passing as a man; Vance&#x27;s ironic narration and invented epigraphs (fake encyclopedias, treatises) carry the ideas sideways.</p>
+<dl><dt>Why it fits</dt><dd>A revenge list from chapter one, a lone lead who works by false identities and gambits, and dry irony throughout. Five short books that each finish one target.</dd>
+<dt>How it could miss</dt><dd>The lead is cold, and the 1960s habit of opening chapters with invented quotations may feel like padding.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> The hero wins. Across the five books each of the five villains is dealt with and he is alive at the end.</p>
+<p class="src">Start with <i>The Star King</i> · found via <a href="https://www.hachette.co.uk/titles/jack-vance/the-star-king/9780575109650" rel="noopener">hachette.co.uk</a> · <a href="https://books.apple.com/us/book/demon-princes/id576233114" rel="noopener">books.apple.com</a></p>
+</div></article><article class="pick">
+<div class="rank">12</div>
+<div class="pbody">
+<h3>The Shadow Campaigns <span class="by">Django Wexler</span></h3>
+<p class="meta">5 published / complete (2013-2018, plus novellas) · first published 2013</p>
+<p>A beaten colonial garrison gets a strange genius colonel who wins impossible battles by logistics and tactics, while a woman disguised as a ranker is promoted into command. A hunt for an ancient magical relic widens into a continental war against a church that hunts demon-bound magic.</p>
+<dl><dt>Why it fits</dt><dd>A strategist wins battles he should lose, and each of the five books changes the kind of war being fought. Complete.</dd>
+<dt>How it could miss</dt><dd>Opens in a colonial garrison before the stakes are clear, splits across two leads, and has a political middle volume.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> Book one ends in a victory, and the five-book finale is widely reviewed as a satisfying win for the leads.</p>
+<p class="src">Start with <i>The Thousand Names</i> · found via <a href="https://en.wikipedia.org/wiki/Django_Wexler" rel="noopener">en.wikipedia.org</a> · <a href="https://www.penguinrandomhouse.com/series/BR7/the-shadow-campaigns/" rel="noopener">penguinrandomhouse.com</a></p>
+</div></article>
+<h3 class="sub">For the binge: powers that keep changing the game</h3><p class="intro">The hardest shelf to fill. This reader has already been through about a hundred long series of this kind, and most of what remains fails on the one thing that matters: later volumes that repeat. Four survived a check of what readers say about the later books.</p><article class="pick"><div class="rank">1</div><div class="pbody">
+<h3>Chrysalis <span class="by">RinoZ</span></h3>
+<p class="meta">9 published (book 9 July 2026) / ongoing; author plans about 16</p>
+<p>A man reborn as an ant hatchling in a world-spanning dungeon has to survive from the first chapter, then evolves into something stranger tier by tier. Each evolution adds new body parts and abilities, and the colony he founds breeds new castes, so the way fights are won keeps changing while the map widens.</p>
+<dl><dt>Does it keep inventing?</dt><dd>Readers report real new capabilities with each evolution. Book four is the weak one, and books five and six are called a return to form.</dd>
+<dt>How it could miss</dt><dd>The puns and the childlike narrating voice could read as a gag series, and book four is where it would lose him.</dd></dl>
+<p class="end ok"><span class="dot" aria-hidden="true"></span><b>Ending checked.</b> Still running, nine books in. Comic in tone over darker stakes, with no reports of the lead or his companions being killed off.</p>
+<p class="src">Start with <i>Chrysalis 1: The Antventure Begins</i> · found via <a href="https://www.buzzsprout.com/2489421/episodes/19097153-chrysalis-and-book-of-the-dead-w-rinoz" rel="noopener">buzzsprout.com</a> · <a href="https://thebookwyrmspeaks.blogspot.com/2025/11/the-bookwyrms-review-of-chrysalis-books.html" rel="noopener">thebookwyrmspeaks.blogspot.com</a></p>
+</div></article><article class="pick"><div class="rank">2</div><div class="pbody">
+<h3>The Grand Game <span class="by">Tom Elliot</span></h3>
+<p class="meta">9 published, book 10 due 27 Oct 2026 / ongoing</p>
+<p>A man with no memory drops into a lethal solo dungeon in chapter one. Over nine books he goes from surviving to scheming: he founds his own house and plays rival powers against each other, so growth shows up as new options and leverage as well as strength.</p>
+<dl><dt>Does it keep inventing?</dt><dd>Reviewers of the first eight books say it avoids the repetitive, overpowered drift of its neighbours. Each book moves to a new arena or role.</dd>
+<dt>How it could miss</dt><dd>The lead is competent early and the status screens look familiar. Most volumes end on a cliffhanger, and the series is not finished.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet or not yet known.</b> Still running, and described as brutal. Nothing found either way on whether his companions survive.</p>
+<p class="src">Start with <i>The Grand Game (book 1)</i> · found via <a href="https://ilona-andrews.com/blog/the-grand-game-and-he-who-fights-with-monsters/" rel="noopener">ilona-andrews.com</a> · <a href="https://www.goodreads.com/author_blog_posts/25598026-the-grand-game-book-review-1-8?tab=author" rel="noopener">goodreads.com</a></p>
+</div></article><article class="pick"><div class="rank">3</div><div class="pbody">
+<h3>Omniscient Reader&#x27;s Viewpoint <span class="by">singNsong</span></h3>
+<p class="meta">Korean original complete (551 chapters); English Ize Press novel at vol. 4 (July 2026), ongoing translation</p>
+<p>The only person who read an obscure web novel to its end watches its apocalypse begin on his subway train, with a death timer on the first scenario. Every scenario has new rules, and he survives by exploiting what he knows of the plot.</p>
+<dl><dt>Does it keep inventing?</dt><dd>Each arc changes the rules of the world. Late complaints are about the cast being split up, not about repetition.</dd>
+<dt>How it could miss</dt><dd>Only four volumes are out in English, so he would hit the edge of the translation quickly.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet or not yet known.</b> Complete in the original. The world is saved and the companions live. The lead&#x27;s own ending is bittersweet, softened by a hopeful epilogue.</p>
+<p class="src">Start with <i>Omniscient Reader&#x27;s Viewpoint (novel), Vol. 1 (Ize Press)</i> · found via <a href="https://yenpress.com/titles/9798400903533-omniscient-reader-s-viewpoint-novel-vol-1" rel="noopener">yenpress.com</a> · <a href="https://www.goodreads.com/book/show/220612382-omniscient-reader-s-viewpoint-vol-1" rel="noopener">goodreads.com</a></p>
+</div></article><article class="pick"><div class="rank">4</div><div class="pbody">
+<h3>Alex Verus <span class="by">Benedict Jacka</span></h3>
+<p class="meta">12 published / complete (Risen, 2021)</p>
+<p>A mage who cannot throw fire or raise a shield survives far stronger enemies by searching possible futures for the one where he lives. Every fight is a puzzle. Across twelve books he goes from junk-shop outcast to the man taking on the ruling council.</p>
+<dl><dt>Does it keep inventing?</dt><dd>His power and options change rather than inflate, and whole-series reviewers say it keeps its pace to the end.</dd>
+<dt>How it could miss</dt><dd>It could read as a case-of-the-week detective series with no visible ladder, like one he stalled on before.</dd></dl>
+<p class="end warn"><span class="dot" aria-hidden="true"></span><b>Ending: bittersweet or not yet known.</b> Complete at twelve books. The lead wins and reviewers call the ending satisfying, though the late books are grim.</p>
+<p class="src">Start with <i>Fated</i> · found via <a href="https://www.goodreads.com/author_blog_posts/22010248-review-alex-verus-series" rel="noopener">goodreads.com</a> · <a href="https://publishersweekly.com/9780440000624" rel="noopener">publishersweekly.com</a></p>
+</div></article>
+<h3 class="sub">Nonfiction</h3>
+<article class="pick">
+<div class="rank">1</div>
+<div class="pbody">
+<h3>The Nature of Technology <span class="by">W. Brian Arthur</span></h3>
+<p class="meta">1 / complete (standalone) · first published 2009</p>
+<p>Builds a theory of technology from the ground up: every technology is a combination of earlier technologies that harness some natural phenomenon, so invention is recombination plus phenomenon capture (combinatorial evolution) rather than variation and selection. It hands an innovation and analogy researcher one reframing idea with a usable way to decompose any invention into components, principles and the phenomena they exploit.</p>
+<dl><dt>Why it fits</dt><dd>One reframing idea, argued from the ground up: every technology is a combination of earlier ones that captures some natural effect. Squarely in this reader&#x27;s working field.</dd>
+<dt>How it could miss</dt><dd>The later chapters are more abstract. Most of the value is in the first four.</dd></dl>
+
+<p class="src">Start with <i>The Nature of Technology (read chapters 1-4 first; that is where the thesis and method live)</i> · found via <a href="https://www.simonandschuster.com/books/The-Nature-of-Technology/W-Brian-Arthur/9781416544067" rel="noopener">simonandschuster.com</a> · <a href="https://www.simonandschuster.ca/books/The-Nature-of-Technology/W-Brian-Arthur/9781439165782" rel="noopener">simonandschuster.ca</a></p>
+</div></article><article class="pick">
+<div class="rank">2</div>
+<div class="pbody">
+<h3>How the World Really Works <span class="by">Vaclav Smil</span></h3>
+<p class="meta">1 / complete (standalone) · first published 2022</p>
+<p>Audits the physical base of modern life by numbers: the energy behind food, the four material pillars (ammonia, steel, cement, plastics), globalisation and risk, each traced to joules and tonnes. The author argues from quantities, not stories.</p>
+<dl><dt>Why it fits</dt><dd>An audit of the physical base of modern life in joules and tonnes. The closest match to the most-highlighted nonfiction book in the library.</dd>
+<dt>How it could miss</dt><dd>Famous enough that it may already be on a paper shelf, and the last chapters drift from mechanism to opinion.</dd></dl>
+
+<p class="src">Start with <i>How the World Really Works (chapters 1-3: energy, food, materials)</i> · found via <a href="https://www.penguin.co.uk/books/319/319141/how-the-world-really-works/9780241454398.html" rel="noopener">penguin.co.uk</a> · <a href="https://www.publishersweekly.com/9780593297063" rel="noopener">publishersweekly.com</a></p>
+</div></article><article class="pick">
+<div class="rank">3</div>
+<div class="pbody">
+<h3>Obviously Awesome <span class="by">April Dunford</span></h3>
+<p class="meta">1 / complete (standalone; a second edition is listed by some retailers) · first published 2019</p>
+<p>Argues one thesis: positioning is a deliberate choice of the frame of reference a customer uses to understand a product, and the wrong frame makes a good product look bad. It then gives a step-by-step process, run as a team exercise, that starts from your best-fit customers&#x27; real alternatives and works out to market category.</p>
+<dl><dt>Why it fits</dt><dd>One claim and one procedure, in about two hours of reading.</dd>
+<dt>How it could miss</dt><dd>Case-study padding around the method. Reading only the method counts as success.</dd></dl>
+
+<p class="src">Start with <i>Obviously Awesome</i> · found via <a href="https://www.goodreads.com/book/show/45166937" rel="noopener">goodreads.com</a> · <a href="https://www.ybrikman.com/blog/2020/01/12/obviously-awesome/" rel="noopener">ybrikman.com</a></p>
+</div></article>
+<details class="heldbox"><summary>Checked and held back: 6 good fits that break a rule</summary>
+<p class="cap">For the binge shelf, eleven more well-known series were checked and rejected because readers of the later volumes report the same stall this reader describes, or a bleak ending. These matched the taste profile and were removed after their endings and openings were checked. Notes are spoiler-light.</p>
+<div class="scroll"><table class="mini"><thead><tr><th>Book</th><th>Why it was held back</th></tr></thead><tbody><tr><td>Legend of the Galactic Heroes<br><span class="by">Yoshiki Tanaka (trans. Daniel Huddleston)</span></td><td>The series ends as an elegy; the leads do not survive it</td></tr><tr><td>Red Sister<br><span class="by">Mark Lawrence</span></td><td>Slow, low-pressure opening</td></tr><tr><td>Rosewater<br><span class="by">Tade Thompson</span></td><td>A downbeat ending: the lead comes through, but what matters is lost</td></tr><tr><td>Gateway<br><span class="by">Frederik Pohl</span></td><td>A downbeat ending: the lead comes through, but what matters is lost</td></tr><tr><td>The Books of Babel<br><span class="by">Josiah Bancroft</span></td><td>Slow, low-pressure opening</td></tr><tr><td>The Big Time<br><span class="by">Fritz Leiber</span></td><td>Slow, low-pressure opening</td></tr></tbody></table></div></details>
+<div class="verdicts"><h3 class="sub">What the reader said about the first batch</h3>
+<ul>
+<li><span class="chip keep">hit</span> <b>Jhereg</b> and <b>The Anubis Gates</b> were both in the first top eight. The reader already knew and liked them, which the recommender had no way to see.</li>
+<li><span class="chip drop">miss</span> <b>Mother of Learning</b>, ranked fourth. "So slow, not really interesting powers, and it felt like a slice of life, not a story." The page had listed that exact risk under "how it could miss", and ranked it highly anyway. Stated risks that match a past drop now count against a pick much more heavily.</li>
+<li><span class="chip said">rule</span> "The world already has enough unhappy endings." Not every ending has to be happy, just not bleak. 6 candidates that otherwise fit were held back after their endings and openings were checked.</li>
+</ul></div>
+</section>
+
+<section id="numbers"><h2>The reading, in numbers</h2>
+<figure><figcaption>Hours read per year <span class="note">*2026 through 22 November</span></figcaption><svg viewBox="0 0 640 230" role="img" aria-label="Hours read per year, 2018 to 2026"><line x1="36" x2="640" y1="204.0" y2="204.0" class="grid"/><text x="30" y="208.0" class="tick" text-anchor="end">0</text><line x1="36" x2="640" y1="166.0" y2="166.0" class="grid"/><text x="30" y="170.0" class="tick" text-anchor="end">100</text><line x1="36" x2="640" y1="128.0" y2="128.0" class="grid"/><text x="30" y="132.0" class="tick" text-anchor="end">200</text><line x1="36" x2="640" y1="90.0" y2="90.0" class="grid"/><text x="30" y="94.0" class="tick" text-anchor="end">300</text><line x1="36" x2="640" y1="52.0" y2="52.0" class="grid"/><text x="30" y="56.0" class="tick" text-anchor="end">400</text><line x1="36" x2="640" y1="14.0" y2="14.0" class="grid"/><text x="30" y="18.0" class="tick" text-anchor="end">500</text><path class="bar" d="M41.0,204.0 V105.4 q0,-4 4,-4 H93.2 q4,0 4,4 V204.0 Z"><title>2018: 270 hours</title></path><text x="69.1" y="96.4" class="val" text-anchor="middle">270</text><text x="69.1" y="222" class="tick" text-anchor="middle">2018</text><path class="bar" d="M107.2,204.0 V115.7 q0,-4 4,-4 H159.4 q4,0 4,4 V204.0 Z"><title>2019: 243 hours</title></path><text x="135.3" y="106.7" class="val" text-anchor="middle">243</text><text x="135.3" y="222" class="tick" text-anchor="middle">2019</text><path class="bar" d="M173.4,204.0 V108.4 q0,-4 4,-4 H225.7 q4,0 4,4 V204.0 Z"><title>2020: 262 hours</title></path><text x="201.6" y="99.4" class="val" text-anchor="middle">262</text><text x="201.6" y="222" class="tick" text-anchor="middle">2020</text><path class="bar" d="M239.7,204.0 V55.2 q0,-4 4,-4 H291.9 q4,0 4,4 V204.0 Z"><title>2021: 402 hours</title></path><text x="267.8" y="46.2" class="val" text-anchor="middle">402</text><text x="267.8" y="222" class="tick" text-anchor="middle">2021</text><path class="bar" d="M305.9,204.0 V115.3 q0,-4 4,-4 H358.1 q4,0 4,4 V204.0 Z"><title>2022: 244 hours</title></path><text x="334.0" y="106.3" class="val" text-anchor="middle">244</text><text x="334.0" y="222" class="tick" text-anchor="middle">2022</text><path class="bar" d="M372.1,204.0 V23.7 q0,-4 4,-4 H424.3 q4,0 4,4 V204.0 Z"><title>2023: 485 hours</title></path><text x="400.2" y="14.7" class="val" text-anchor="middle">485</text><text x="400.2" y="222" class="tick" text-anchor="middle">2023</text><path class="bar" d="M438.3,204.0 V65.1 q0,-4 4,-4 H490.6 q4,0 4,4 V204.0 Z"><title>2024: 376 hours</title></path><text x="466.4" y="56.1" class="val" text-anchor="middle">376</text><text x="466.4" y="222" class="tick" text-anchor="middle">2024</text><path class="bar" d="M504.6,204.0 V90.2 q0,-4 4,-4 H556.8 q4,0 4,4 V204.0 Z"><title>2025: 310 hours</title></path><text x="532.7" y="81.2" class="val" text-anchor="middle">310</text><text x="532.7" y="222" class="tick" text-anchor="middle">2025</text><path class="bar" d="M570.8,204.0 V116.8 q0,-4 4,-4 H623.0 q4,0 4,4 V204.0 Z"><title>2026: 240 hours</title></path><text x="598.9" y="107.8" class="val" text-anchor="middle">240</text><text x="598.9" y="222" class="tick" text-anchor="middle">2026*</text></svg></figure>
+<figure><figcaption>What happened to the 176 things this reader opened</figcaption><div class="stack" role="img" aria-label="Outcome of 176 series and standalones opened"><span class="seg keep" style="flex:81" title="Finished at least one book: 81"></span><span class="seg keep" style="flex:34" title="Committed to 3+ volumes: 34"></span><span class="seg mid" style="flex:17" title="Read for hours, not marked finished: 17"></span><span class="seg drop" style="flex:44" title="Dropped within two hours: 44"></span></div><ul class="legend"><li><span class="sw keep"></span>Finished at least one book <b>81</b></li><li><span class="sw keep"></span>Committed to 3+ volumes <b>34</b></li><li><span class="sw mid"></span>Read for hours, not marked finished <b>17</b></li><li><span class="sw drop"></span>Dropped within two hours <b>44</b></li></ul>
+<p class="cap">One in four was dropped within two hours. Those 44 are as informative as the 115 that worked, and most recommenders never see them.</p></figure>
+<figure><figcaption>Where the hours went: the fourteen most-read series</figcaption>
+<div class="scroll"><table class="series"><thead><tr><th>Series</th><th><span class="vh">Hours, as a bar</span></th><th class="num">Hours</th><th class="num">Finished</th></tr></thead><tbody><tr><td class="nm">Defiance of the Fall </td><td class="barcell"><span class="hbar" style="width:100.0%"></span></td><td class="num">290 h</td><td class="num">12 of 12</td></tr><tr><td class="nm">He Who Fights with Monsters <span class="chip drop">stalled mid-series</span></td><td class="barcell"><span class="hbar" style="width:46.8%"></span></td><td class="num">136 h</td><td class="num">7 of 8</td></tr><tr><td class="nm">Cradle <span class="chip keep">reread</span></td><td class="barcell"><span class="hbar" style="width:45.1%"></span></td><td class="num">131 h</td><td class="num">12 of 12</td></tr><tr><td class="nm">Unbound <span class="chip drop">stalled mid-series</span></td><td class="barcell"><span class="hbar" style="width:31.7%"></span></td><td class="num">92 h</td><td class="num">4 of 5</td></tr><tr><td class="nm">The Primal Hunter <span class="chip drop">stalled mid-series</span></td><td class="barcell"><span class="hbar" style="width:30.8%"></span></td><td class="num">90 h</td><td class="num">6 of 7</td></tr><tr><td class="nm">The Completionist Chronicles <span class="chip keep">reread</span></td><td class="barcell"><span class="hbar" style="width:29.5%"></span></td><td class="num">86 h</td><td class="num">7 of 7</td></tr><tr><td class="nm">The Licanius Trilogy </td><td class="barcell"><span class="hbar" style="width:28.7%"></span></td><td class="num">83 h</td><td class="num">3 of 3</td></tr><tr><td class="nm">The Demon Cycle </td><td class="barcell"><span class="hbar" style="width:27.5%"></span></td><td class="num">80 h</td><td class="num">4 of 5</td></tr><tr><td class="nm">The Stormlight Archive </td><td class="barcell"><span class="hbar" style="width:22.8%"></span></td><td class="num">66 h</td><td class="num">2 of 3</td></tr><tr><td class="nm">Dungeon Crawler Carl </td><td class="barcell"><span class="hbar" style="width:20.6%"></span></td><td class="num">60 h</td><td class="num">5 of 6</td></tr><tr><td class="nm">The Legend of Eli Monpress </td><td class="barcell"><span class="hbar" style="width:19.3%"></span></td><td class="num">56 h</td><td class="num">5 of 5</td></tr><tr><td class="nm">The Accidental Champion <span class="chip drop">stalled mid-series</span></td><td class="barcell"><span class="hbar" style="width:19.0%"></span></td><td class="num">55 h</td><td class="num">7 of 8</td></tr><tr><td class="nm">Raven&#x27;s Shadow </td><td class="barcell"><span class="hbar" style="width:18.5%"></span></td><td class="num">54 h</td><td class="num">3 of 3</td></tr><tr><td class="nm">The Path of Ascension <span class="chip drop">stalled mid-series</span></td><td class="barcell"><span class="hbar" style="width:17.6%"></span></td><td class="num">51 h</td><td class="num">3 of 4</td></tr></tbody></table></div></figure>
+</section>
+
+<section id="modes"><h2>Four ways of reading, not one taste</h2>
+<p class="intro">Averaging everything into a single profile would describe a reader who does not exist. The hours split into distinct modes with different rules.</p>
+<div class="modes">
+<div class="mode"><p class="pct">85%</p><h3>Momentum</h3><p>Multi-volume runs read back to back in a few weeks. Plain prose is fine. Every volume has to pay off. Almost no highlighting.</p></div>
+<div class="mode"><p class="pct">10%</p><h3>Savouring</h3><p>Slower, denser books where the ideas and the voice are the point. Most of the fiction highlights live here. These are the books that get reread.</p></div>
+<div class="mode"><p class="pct">1–2%</p><h3>Mining</h3><p>Nonfiction read to extract one method, then put down. Up to 229 highlights in a single book. Stopping early means "done", not "disliked".</p></div>
+<div class="mode"><p class="pct">4%</p><h3>Shared</h3><p>Books read with someone else. Kept out of the taste profile.</p></div>
+</div></section>
+
+<section id="axes"><h2>The taste, as 21 axes</h2>
+<p class="intro">Each line is a preference with a real alternative on the other side, backed by books that were read and books that were dropped. None of them names a genre. Open one to see the evidence.</p>
+<div class="axes"><details class="axis s-strong"><summary><span class="ax"><b>Advancement the reader can see every installment (named tiers, rank-ups, new abilities that change the next fight)</b> <span class="over">over</span> growth that is slow, realistic or slice-of-life</span>
+<span class="axmeta">strong · 1143 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, He Who Fights with Monsters, Cradle, Unbound</p><p><b class="k drop">Dropped or stalled</b> A Thousand Li, Beneath the Dragoneye Moons, Super Powereds</p></div>
+<p class="cf"><b>Would pass on:</b> A cultivation or system story told with grounded, incremental realism (months of training per minor gain, no explicit tiers), e.g. the A Thousand Li approach</p></details><details class="axis s-strong"><summary><span class="ax"><b>Stakes that keep widening (village to world to cosmos)</b> <span class="over">over</span> stakes held at personal, domestic or town scale</span>
+<span class="axmeta">strong · 684 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, Cradle, The Demon Cycle, The Stormlight Archive</p><p><b class="k drop">Dropped or stalled</b> All The Skills, Riverside, Wayfarers</p></div>
+<p class="cf"><b>Would pass on:</b> A beloved small-scale fantasy of manners or community (Swordspoint, Wayfarers)</p></details><details class="axis s-strong"><summary><span class="ax"><b>New skills or powers that change how things work each volume</b> <span class="over">over</span> progression that stalls or turns into bigger numbers on the same loop</span>
+<span class="axmeta">strong · 567 h behind it <span class="chip said">confirmed by the reader</span></span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, Cradle, The Licanius Trilogy, The Last Horizon</p><p><b class="k drop">Dropped or stalled</b> Unbound, The Primal Hunter, The Accidental Champion, All The Skills</p></div>
+<p class="cf"><b>Would pass on:</b> A long stat serial whose later volumes add levels and bigger enemies but no new capability that changes how fights or problems are solved</p></details><details class="axis s-strong"><summary><span class="ax"><b>A protagonist who wins by out-thinking the rules (analysis, exploits, tactics, cons)</b> <span class="over">over</span> one who wins by destiny, raw power or simple goodness</span>
+<span class="axmeta">strong · 505 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Cradle, The Legend of Eli Monpress, The Accidental Champion, Vatta&#x27;s War</p><p><b class="k drop">Dropped or stalled</b> Heartstrikers, Penric Desdemona</p></div>
+<p class="cf"><b>Would pass on:</b> A gentle, kind-hearted protagonist whose virtue resolves conflicts (Penric, Heartstrikers&#x27; Julius)</p></details><details class="axis s-strong"><summary><span class="ax"><b>Stories that end somewhere worth arriving</b> <span class="over">over</span> stories that are bleak to the end, where the good characters are killed off and nothing is won</span>
+<span class="axmeta">strong · 339 h behind it <span class="chip said">confirmed by the reader</span></span></summary><div class="ex"><p><b class="k keep">Read</b> Unbound, The Demon Cycle, Dungeon Crawler Carl, Raven&#x27;s Shadow</p><p><b class="k drop">Dropped or stalled</b> Bel Dame Apocrypha, The Elder Empire Shadow</p></div>
+<p class="cf"><b>Would pass on:</b> An excellent, well-written series whose ending is unhappy or whose sympathetic characters are killed off (A Song of Ice and Fire; Abercrombie&#x27;s First Law)</p></details><details class="axis s-strong"><summary><span class="ax"><b>Magic or tech with learnable, consistent rules the hero can exploit</b> <span class="over">over</span> systems that are soft, numinous, or arbitrary by fiat (including belief/ritual-powered systems whose rules are never earned)</span>
+<span class="axmeta">strong · 258 h behind it <span class="chip said">confirmed by the reader</span></span></summary><div class="ex"><p><b class="k keep">Read</b> The Completionist Chronicles, The Demon Cycle, The Founders Trilogy, All The Skills</p><p><b class="k drop">Dropped or stalled</b> The Well-Favoured Man, Shades of Magic, Machineries of Empire</p></div>
+<p class="cf"><b>Would pass on:</b> A lush, atmospheric portal or fairy fantasy where magic is wonder, not mechanism</p></details><details class="axis s-strong"><summary><span class="ax"><b>System knowledge that pays off quickly in action</b> <span class="over">over</span> extended theory-crafting and study sessions</span>
+<span class="axmeta">strong · 254 h behind it <span class="chip said">confirmed by the reader</span></span></summary><div class="ex"><p><b class="k keep">Read</b> Cradle, The Completionist Chronicles, Ends of Magic</p><p><b class="k drop">Dropped or stalled</b> Mark of the Fool, Artorian&#x27;s Archives</p></div>
+<p class="cf"><b>Would pass on:</b> A mana-mechanics serial that spends chapters on experiments before anything is at risk (Delve-style)</p></details><details class="axis s-strong"><summary><span class="ax"><b>Dense speculative ideas carried by a caper, quest or argued duel the reader can follow</b> <span class="over">over</span> ideas delivered as exposition, lecture or abstract mathematical vertigo</span>
+<span class="axmeta">strong · 187 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> The Golden Age, Jean le Flambeur, Empress of Forever, The Quantum Evolution</p><p><b class="k drop">Dropped or stalled</b> Diaspora, Axiomatic, The Corporation Wars Trilogy, Gamechanger</p></div>
+<p class="cf"><b>Would pass on:</b> Greg Egan-style hard SF (Permutation City, Schild&#x27;s Ladder) or Kim Stanley Robinson-style essayistic future history: equal density, no caper</p></details><details class="axis s-strong"><summary><span class="ax"><b>An opening that hands the reader a goal and a clock within the first chapters (escape, revenge deadline, siege, countdown)</b> <span class="over">over</span> an opening that builds mood, politics or backstory before the story starts moving</span>
+<span class="axmeta">strong · 141 h behind it <span class="chip said">confirmed by the reader</span></span></summary><div class="ex"><p><b class="k keep">Read</b> Raven&#x27;s Shadow, Jean le Flambeur, Dawn of the Void, Red Rising</p><p><b class="k drop">Dropped or stalled</b> The Witcher Saga, Death Gate, God Stalker Chronicles, The Burnished City</p></div>
+<p class="cf"><b>Would pass on:</b> A well-reviewed traditionally published fantasy that opens with court politics and a world-primer prologue before its lead has a goal (the Blood of Elves / Notorious Sorcerer pattern)</p></details><details class="axis s-strong"><summary><span class="ax"><b>A dry, sly, quick narrating voice (irony, banter, deadpan)</b> <span class="over">over</span> prose that is lyrical, tender, whimsical-arch or solemnly distant</span>
+<span class="axmeta">strong · 131 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> The Divine Cities, The Murderbot Diaries, Shock Pao, Blacktongue</p><p><b class="k drop">Dropped or stalled</b> This Is How You Lose the Time War, Stardust, The First Argentines Kingfountain, The City in the Middle of the Night</p></div>
+<p class="cf"><b>Would pass on:</b> A lyrical, emotionally earnest literary fantasy with prize attention and little irony (The Time War register)</p></details><details class="axis s-moderate"><summary><span class="ax"><b>Romance as a minor thread or absent</b> <span class="over">over</span> romance as the engine of the plot</span>
+<span class="axmeta">moderate · 567 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, Cradle, The Primal Hunter, The Divine Cities</p><p><b class="k drop">Dropped or stalled</b> This Is How You Lose the Time War, Riverside, Stardust</p></div>
+<p class="cf"><b>Would pass on:</b> A romantasy where the central relationship is the plot (A Court of Thorns and Roses register)</p></details><details class="axis s-moderate"><summary><span class="ax"><b>Plots built as cons, heists, investigations or engineered convergences that pay off with a reveal</b> <span class="over">over</span> picaresque or travelogue structures that wander</span>
+<span class="axmeta">moderate · 387 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> The Licanius Trilogy, The Stormlight Archive, The Legend of Eli Monpress, The Divine Cities</p></div>
+<p class="cf"><b>Would pass on:</b> A wandering picaresque across strange societies with no central puzzle (Book of the New Sun pattern)</p></details><details class="axis s-moderate"><summary><span class="ax"><b>Comedy laid</b> <span class="over">over</span> real stakes, cost or a satirical target over comedy as the whole payload (gags, goofy register, absurdity without consequence)</span>
+<span class="axmeta">moderate · 306 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> He Who Fights with Monsters, Dungeon Crawler Carl, The Legend of Eli Monpress, The Perfect Run</p><p><b class="k drop">Dropped or stalled</b> Spells Swords Stealth, Eight Bit Bastards, Black Star Renegades</p></div>
+<p class="cf"><b>Would pass on:</b> A pure comic fantasy of puns and set-piece gags with no loss (Myth Adventures register)</p></details><details class="axis s-moderate"><summary><span class="ax"><b>A world whose true nature is a mystery the plot uncovers (fantasy that is secretly SF, gods that are tech, buried history)</b> <span class="over">over</span> a world that is only backdrop</span>
+<span class="axmeta">moderate · 227 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> The Licanius Trilogy, Immortal Great Souls, The Divine Cities, The Golden Age</p><p><b class="k drop">Dropped or stalled</b> Wayfarers, Super Powereds</p></div>
+<p class="cf"><b>Would pass on:</b> A cozy space-crew novel where the setting is simply the stage</p></details><details class="axis s-moderate"><summary><span class="ax"><b>Constant external pressure (a hunt, a siege, a deadline, lethal rules)</b> <span class="over">over</span> low-conflict, slice-of-life comfort</span>
+<span class="axmeta">moderate · 215 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Unbound, Dungeon Crawler Carl, Dawn of the Void, Towers of Heaven</p><p><b class="k drop">Dropped or stalled</b> Wayfarers, Super Powereds, Riverside</p></div>
+<p class="cf"><b>Would pass on:</b> A cozy slice-of-life fantasy with no antagonist</p></details><details class="axis s-moderate"><summary><span class="ax"><b>An author&#x27;s own signature voice</b> <span class="over">over</span> tributes, pastiche or derivative homage in that voice</span>
+<span class="axmeta">moderate · 22 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Dilvish, the Damned, Doorways in the Sand, Roadmarks, Changeling</p><p><b class="k drop">Dropped or stalled</b> Shadows &amp; Reflections, The Night Kings and Night Heirs, Black Star Renegades</p></div>
+<p class="cf"><b>Would pass on:</b> A modern homage anthology or &#x27;in the spirit of&#x27; collection for a favourite author</p></details><details class="axis s-moderate"><summary><span class="ax"><b>First-principles explanation of how things work</b> <span class="over">over</span> chatty anecdote, personality narrative or survey</span>
+<span class="axmeta">moderate · 10 h behind it</span></summary>
+<p class="cf"><b>Would pass on:</b> A celebrity-scientist pop-science book built on anecdotes and asides</p></details><details class="axis s-moderate"><summary><span class="ax"><b>One reframing idea plus a scriptable method</b> <span class="over">over</span> typologies, descriptive norms, listicles or workbook exercises</span>
+<span class="axmeta">moderate · 8 h behind it</span></summary>
+<p class="cf"><b>Would pass on:</b> A 400-page management handbook of templates and case studies</p></details><details class="axis s-weak"><summary><span class="ax"><b>One anchoring protagonist to follow</b> <span class="over">over</span> a large rotating cast</span>
+<span class="axmeta">weak · 511 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, Cradle, The Primal Hunter</p><p><b class="k drop">Dropped or stalled</b> Red Rising, The Green Bone Saga, The Elder Empire Sea</p></div>
+<p class="cf"><b>Would pass on:</b> A sprawling multi-family saga with rotating viewpoints</p></details><details class="axis s-weak"><summary><span class="ax"><b>Adult leads and adult register</b> <span class="over">over</span> teen leads in a YA frame</span>
+<span class="axmeta">weak · 360 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Defiance of the Fall, The Accidental Champion, Artorian&#x27;s Archives</p><p><b class="k drop">Dropped or stalled</b> Arc of a Scythe</p></div>
+<p class="cf"><b>Would pass on:</b> A YA dystopia with a moral-philosophy premise</p></details><details class="axis s-weak"><summary><span class="ax"><b>Starting at the bottom (powerless, outcast, ranked last)</b> <span class="over">over</span> starting already formidable</span>
+<span class="axmeta">weak · 111 h behind it</span></summary><div class="ex"><p><b class="k keep">Read</b> Raven&#x27;s Shadow, Throne Hunters, Red Rising, Night Angel</p><p><b class="k drop">Dropped or stalled</b> System Universe, Nightside Series, The Elder Empire Shadow</p></div>
+<p class="cf"><b>Would pass on:</b> A transfer or regression story whose hero arrives overpowered and stays so</p></details></div></section>
+
+<section id="insights"><h2>What stood out</h2>
+<div class="ins">
+<div><h3>Long series die in the middle, for one reason</h3><p>Seven long series were read avidly and then stopped part-way through a volume, with more books already published. The reader's own explanation: no new skills or powers that change how things work, just bigger numbers on the same loop. The one twelve-book series read to the end kept changing the rules.</p>
+<div class="scroll"><table class="mini"><thead><tr><th>Series</th><th class="num">Hours in</th><th class="num">Books finished</th><th class="num">Stopped in</th></tr></thead><tbody><tr><td>He Who Fights with Monsters</td><td class="num">136 h</td><td class="num">7</td><td class="num">book 8</td></tr><tr><td>Unbound</td><td class="num">92 h</td><td class="num">4</td><td class="num">book 5</td></tr><tr><td>The Primal Hunter</td><td class="num">90 h</td><td class="num">6</td><td class="num">book 7</td></tr><tr><td>The Accidental Champion</td><td class="num">55 h</td><td class="num">7</td><td class="num">book 8</td></tr><tr><td>The Path of Ascension</td><td class="num">51 h</td><td class="num">3</td><td class="num">book 4</td></tr><tr><td>Jake&#x27;s Magical Market</td><td class="num">33 h</td><td class="num">2</td><td class="num">book 3</td></tr><tr><td>All The Skills</td><td class="num">25 h</td><td class="num">3</td><td class="num">book 4</td></tr></tbody></table></div></div>
+<div><h3>Loyalty is to the story, not the author</h3><p>Closed trilogies get finished and then left alone. Sequel series and spin-offs by the same author sit owned and unopened. "More by an author you finished" is the weakest recommendation for this reader, and it is the one most systems lean on.</p></div>
+<div><h3>Rereads are the strongest signal there is</h3><p>One series was reread volume by volume before each new release for four years. Several dense science-fiction novels were reread four to seven years after the first reading. A half-read book is not a drop if it was finished before.</p></div>
+<div><h3>The shelf lies</h3><p>149 books were bought and never opened, and they lean literary and serious. What gets bought describes the reader someone means to be. What gets finished describes the reader they are.</p></div>
+</div></section>
+
+<section id="compare"><h2>How it compares</h2>
+<div class="cmp">
+<div><h3>Against genre labels</h3><p class="big">97%</p><p>of all hours carry the same store category, "Science Fiction &amp; Fantasy". Inside that one label sit a series read for 290 hours and dozens of books dropped in under one. A label that cannot separate those cannot recommend.</p></div>
+<div><h3>Against the store's own list</h3><p class="big">18 of 49</p><p>of the store's recommendations for this account were aimed at other people who share it. One was a book already read. Two were by the author this reader names as the example of what he avoids.</p></div>
+<div><h3>Against asking a chatbot once</h3><p class="big">10 of 15</p><p>picks from a single well-written prompt to a current frontier model, given the same reading history, were unusable or low-value: two already owned, one almost certainly read decades ago, seven simply the next book by an author already finished. Its second-ranked pick, marked high confidence, was the one the reader disliked.</p></div>
+<div><h3>Scored side by side</h3><p class="big">12 of 12</p><p>When all 43 candidates were scored against the taste profile without knowing where each came from, every one of the top twelve came from this recommender, three of them shared with the chatbot's list. Average score 58.5 against 45.4.</p></div>
+</div>
+<p class="limits"><b>What this does not prove.</b> The side-by-side scoring was done by a model, not by the reader. Real validation is the reader's reaction, and so far that is two confirmed hits and one miss out of three. Reading on paper is invisible here, and the history only starts in 2017.</p>
+</section>
+</main>
+<footer class="wrap"><p>Built from a personal Kindle data export. Titles read with or by other people on the account are excluded.</p></footer>
+
+</body>
+</html>
