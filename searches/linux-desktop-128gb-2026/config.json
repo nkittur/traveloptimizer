@@ -1,0 +1,94 @@
+{
+  "id": "linux-desktop-128gb-2026",
+  "category": "desktop-workstation",
+  "created_at": "2026-12-08T17:47:21.741Z",
+  "created_by_name": "Niki",
+  "use_case": "Linux dev box: VMs, containers, builds; 128GB RAM; tower OK; refurb OK; cheapest that works",
+  "notes": null,
+  "context": {
+    "workload": "dev: many VMs/containers, parallel compiles",
+    "os": "Linux (Ubuntu/Fedora-class)",
+    "form_factor": "tower OK, noise not critical",
+    "condition": "new or reputable refurb w/ warranty"
+  },
+  "budget_usd": {
+    "target": null,
+    "max": null,
+    "note": "cheapest that works; optimize value"
+  },
+  "must_haves": [
+    {
+      "key": "ram-128",
+      "label": "Ships with 128GB RAM, or 128GB can be added and the all-in price includes it",
+      "test": "all-in price includes 128GB"
+    },
+    {
+      "key": "cores",
+      "label": "≥8 cores / 16 threads, modern enough for builds",
+      "test": "cpu threads>=16"
+    },
+    {
+      "key": "nvme",
+      "label": "NVMe SSD (or M.2 slot)",
+      "test": "storage includes nvme or m.2 slot"
+    },
+    {
+      "key": "linux-ok",
+      "label": "No known Linux blockers (NIC/BIOS/secure-boot quirks)",
+      "test": "no Linux-blocker reports"
+    },
+    {
+      "key": "available",
+      "label": "Buyable now with a warranty or return window",
+      "test": "in stock, ≥30-day return"
+    }
+  ],
+  "dealbreakers": [
+    {
+      "key": "proprietary-lockin",
+      "label": "Proprietary PSU/board that blocks basic upgrades or a BIOS that whitelists RAM",
+      "test": "critical reviews/forums"
+    },
+    {
+      "key": "unstable-128",
+      "label": "Instability at 128GB (4-DIMM DDR5 training failures, very low speeds)",
+      "test": "forums"
+    },
+    {
+      "key": "bad-seller",
+      "label": "Refurb seller with a DOA / bait-and-switch pattern",
+      "test": "seller reviews"
+    }
+  ],
+  "nice_to_haves": [
+    {
+      "key": "ecc",
+      "label": "ECC memory"
+    },
+    {
+      "key": "upgrade",
+      "label": "Room to grow (RAM slots, PCIe, drive bays)"
+    },
+    {
+      "key": "power",
+      "label": "Reasonable idle power"
+    },
+    {
+      "key": "quiet",
+      "label": "Not jet-engine loud"
+    }
+  ],
+  "scoring_weights": {
+    "value": 2,
+    "performance": 1.5,
+    "reliability": 1.2,
+    "upgradeability": 0.8,
+    "power_efficiency": 0.6,
+    "noise": 0.4
+  },
+  "status": "requirements",
+  "conviction": {
+    "reached": false,
+    "notes": null
+  }
+}
